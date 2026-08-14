@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCALPER 24/7 — Puter Gemini 2.5 Flash</title>
+<meta name="theme-color" content="#8B5CF6">
+<meta name="description" content="AI-driven crypto scalping terminal with live MEXC market data, Gemini signals and real order execution.">
+<script>
+window.onerror=function(msg,src,line,col,err){window.parent.postMessage({type:'app-error',message:msg,source:src,lineno:line,colno:col,stack:err&&err.stack||''},'*');};
+window.onunhandledrejection=function(e){window.parent.postMessage({type:'app-error',message:'Unhandled promise rejection: '+(e.reason&&e.reason.message||e.reason||'unknown'),stack:e.reason&&e.reason.stack||''},'*');};
+window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&t.tagName==='SCRIPT'){var u=t.src||'';window.parent.postMessage({type:'app-error',message:'Failed to load script'+(u?': '+u:' (inline module)'),source:u},'*');}},true);
+(function(){var _f=window.fetch;window.fetch=function(){var a=arguments,u=typeof a[0]==='string'?a[0]:(a[0]&&a[0].url)||'';var p=_f.apply(this,a);p.then(function(r){if(r.status===500){r.clone().text().then(function(b){window.parent.postMessage({type:'fetch-error',url:u,status:500,body:b},'*');}).catch(function(){window.parent.postMessage({type:'fetch-error',url:u,status:500,body:''},'*');});}}).catch(function(e){window.parent.postMessage({type:'fetch-error',url:u,status:0,body:e.message||'fetch failed'},'*');});return p;};})();
+</script>
+<script src="https://builder.puter.com/runtime.js" defer></script>
+<script src="https://js.puter.com/v2/"></script>
+<link rel="stylesheet" href="styles.css">
+    <!-- puter-pwa: generated, do not edit -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SCALPER 24/7">
+    <!-- /puter-pwa -->
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">AI</div>
+      <div><h1>SCALPER 24/7</h1><div class="sub">Puter Gemini 2.5 Flash · AI-Driven</div></div>
+    </div>
+    <div class="status-cluster">
+      <div class="uptime-badge">⏱️ <span id="uptimeDisplay">00:00:00</span></div>
+      <div class="status-pill"><span class="dot" id="connDot"></span><span id="connLabel">connecting…</span></div>
+      <div class="status-pill"><span class="dot gemini" id="aiDot"></span><span id="aiLabel">Gemini: ready</span></div>
+      <div class="clock mono" id="clock">--:--:--</div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnDemo">DEMO</button>
+        <button class="mode-btn" id="btnLive">LIVE 🔒</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner">🧠 <b>Puter Gemini 2.5 Flash</b> · unlimited, free, no API key — every signal is AI-powered.</div>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div class="col-left">
+      <div class="panel">
+        <div class="panel-head"><h2>Market Scanner</h2><button class="btn ghost" id="btnRescan" style="font-size:10px;">Rescan</button></div>
+        <div class="scan-meta"><span id="scanStatus">idle</span><span id="scanCount">0 tracked</span></div>
+        <div id="pairList"><div class="empty-hint">Scanning MEXC USDT pairs…</div></div>
+        <div class="add-pair-row">
+          <input type="text" id="customSymbol" placeholder="Add symbol, e.g. SOLUSDT" style="text-transform:uppercase;">
+          <button class="btn ghost" id="btnAddPair" style="font-size:11px;">+</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>AI Settings</h2></div>
+        <div class="panel-body">
+          <div class="ai-note">
+            <span style="font-size:18px;">✨</span> <b>Puter Gemini 2.5 Flash</b> — unlimited, no key needed
+          </div>
+          <div class="field-grid">
+            <label class="field">Capital / trade ($)<input type="number" id="cfgCapital" value="200" min="5" step="5"></label>
+            <label class="field">Max open trades<input type="number" id="cfgTradePool" value="5" min="1" max="10"></label>
+          </div>
+          <div class="ai-managed">
+            ✅ <b>AI Controlled (Hidden):</b> Target %, Stop %, Trailing %, Max Hold, and Daily Limits are fully managed by AI per trade. Max trades/day is set to 1000 (unlimited).
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn ai-btn" id="btnSaveCfg" style="width:100%;font-size:11.5px;">🔌 Save Settings</button>
+          </div>
+          <div id="aiConnectionStatus" class="ai-status-msg gemini" style="margin-top:8px;">✅ Gemini ready (Puter)</div>
+          <div id="aiModelStatus" style="margin-top:4px;font-size:10px;color:var(--text-faint);">🧠 Using: Puter Gemini 2.5 Flash</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="col-center">
+      <div class="panel">
+        <div class="chart-head">
+          <div class="chart-sym"><span class="name" id="chartSymName">—</span><span class="price mono" id="chartPrice">$0.00</span><span class="chg mono" id="chartChg">0.00%</span></div>
+          <div class="btn-row">
+            <button class="btn ai-btn" id="btnStart">▶ Start 24/7</button>
+            <button class="btn danger" id="btnStop" disabled>■ Stop</button>
+            <button class="btn ghost" id="btnReset">Reset</button>
+          </div>
+        </div>
+        <canvas id="priceChart"></canvas>
+        <div class="signal-strip">
+          <div class="sig-cell"><div class="lbl">AI Decision</div><div class="val" id="sigAIDecision">⏳</div></div>
+          <div class="sig-cell"><div class="lbl">Confidence</div><div class="val" id="sigAIConfidence">—</div></div>
+          <div class="sig-cell"><div class="lbl">Stop Loss</div><div class="val" id="sigAIStop">—</div></div>
+          <div class="sig-cell"><div class="lbl">Take Profit</div><div class="val" id="sigAITakeProfit">—</div></div>
+          <div class="sig-cell"><div class="lbl">Max Hold</div><div class="val" id="sigAIHold">—</div></div>
+          <div class="sig-cell"><div class="lbl">RSI</div><div class="val" id="sigRSI">—</div></div>
+        </div>
+        <div class="engine-bar">
+          <div class="ai-mode-badge">🧠 Puter Gemini 2.5 Flash</div>
+          <div class="status-pill"><span class="dot gemini" id="engineDot"></span><span id="engineLabel">Engine idle</span></div>
+        </div>
+        <div id="aiDecisionBox" class="ai-decision-box">
+          <div class="label">Latest AI Decision</div>
+          <div class="decision" id="aiDecisionText">—</div>
+          <div class="reason" id="aiDecisionReason">Waiting for signal…</div>
+        </div>
+        <div class="health-monitor">
+          <span><span class="label">AI Provider:</span> <span class="value" id="healthProvider">Puter Gemini</span></span>
+          <span><span class="label">Ping:</span> <span class="value" id="healthPing">—</span></span>
+          <span><span class="label">API Calls:</span> <span class="value" id="healthApiCalls">0</span></span>
+          <span><span class="label">Errors:</span> <span class="value" id="healthErrors">0</span></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Open Positions</h2><span class="mono" id="posCount" style="font-size:11px;color:var(--text-faint);">0 open</span></div>
+        <div class="scroll-box">
+          <table><thead><tr><th>Pair</th><th>Entry</th><th>Now</th><th>Qty</th><th>P&amp;L</th><th>Held</th><th></th></tr></thead>
+          <tbody id="positionsBody"><tr><td colspan="7" style="color:var(--text-faint);padding:16px 8px;">No open positions</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-right">
+      <div class="panel">
+        <div class="panel-head"><h2>Live Account (MEXC)</h2><button class="btn ghost" id="btnRefreshBalance" style="font-size:10px;">Refresh</button></div>
+        <div class="panel-body">
+          <div id="balanceStatus" style="font-size:11.5px;color:var(--text-faint);margin-bottom:8px;">Not checked yet</div>
+          <div id="balanceList"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Session P&amp;L</h2></div>
+        <div class="panel-body">
+          <div class="stat-grid">
+            <div class="stat"><div class="lbl">Net P&amp;L</div><div class="val" id="statPnl">₹0.00</div></div>
+            <div class="stat"><div class="lbl">Win rate</div><div class="val" id="statWinRate">0%</div></div>
+            <div class="stat"><div class="lbl">Trades today</div><div class="val" id="statTrades">0 / 1000</div></div>
+            <div class="stat"><div class="lbl">AI accuracy</div><div class="val ai" id="statAIAccuracy">—</div></div>
+            <div class="stat"><div class="lbl">Fees paid</div><div class="val" id="statFees">₹0.00</div></div>
+          </div>
+          <div id="riskFlag" style="display:none;margin-top:10px;" class="risk-hit mono">⛔ Daily limit reached. <button type="button" id="btnResume" class="resume-btn">Resume</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Trade Log</h2><button class="btn ghost" id="btnExport" style="font-size:10px;">Export CSV</button></div>
+        <div class="scroll-box">
+          <table><thead><tr><th>Time</th><th>Pair</th><th>Side</th><th>Px</th><th>P&amp;L</th><th>AI Reason</th></tr></thead>
+          <tbody id="logBody"><tr><td colspan="6" style="color:var(--text-faint);padding:16px 8px;">No trades yet</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">⚡ Puter Gemini 2.5 Flash · runs on Puter (no local server) · 100% AI-driven</div>
+</div>
+
+<!-- LIVE MODAL -->
+<div class="modal-veil" id="liveModal">
+  <div class="modal">
+    <h3>Arm live trading?</h3>
+    <p>Real MEXC orders — real money. Type <code>LIVE</code> to confirm.</p>
+    <input type="text" id="liveConfirmInput" placeholder="Type LIVE to confirm">
+    <div id="liveArmError" style="display:none;color:var(--sell);font-size:12px;margin-bottom:10px;"></div>
+    <div class="btn-row"><button class="btn ghost" id="closeLiveModal">Cancel</button><button class="btn danger" id="confirmLiveArm">Arm live</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
